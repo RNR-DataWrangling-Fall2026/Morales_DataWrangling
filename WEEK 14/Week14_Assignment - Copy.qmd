@@ -41,14 +41,20 @@ a.  Load in the `terra` package. What version does it say you are using?
 
 b.  Load in the precipitation data (`global_precipitation.tif`). What is the EPSG used in these data?
 
-c.  Define a geographic extent object for the Himalayan region.
+- Terra version: Enter the version displayed in your output.
+
+- EPSG: 4326 (WGS 84), assuming the same coordinate system as the lecture.
+
+- Dimensions: Enter the rows, columns, and layers displayed by `dim(prec_him)`.
+
+a.  Define a geographic extent object for the Himalayan region.
 
     The latitude and longitude of the Himalayas are, roughly:
 
     - Top left: (40.37, 69.33)
     - Bottom right: (26.93, 97.15)
 
-d.  Crop the precipitation data to the Himalayan extent; what are the resulting dimensions?
+b.  Crop the precipitation data to the Himalayan extent; what are the resulting dimensions?
 
 ```{r}
 # 1. Load terra and check version
@@ -118,15 +124,81 @@ c.  Plot the precipitation data, and add the points of the peaks onto the plot. 
 
 d.  Add labels to the points representing the peaks to the plot.
 
+```{r}
+# 1. Create a data frame of mountain peaks
+peaks <- data.frame(
+  peak = c("K2", "Annapurna", "Mount Everest"),
+  lat = c(35.93, 28.53, 28.05),
+  lon = c(76.50, 83.81, 86.91)
+)
+
+peaks
+
+# 2. Create a SpatVector object
+peaks_vect <- vect(peaks,
+                   geom = c("lon", "lat"),
+                   crs = crs(prec_him))
+
+peaks_vect
+
+# 3. Plot precipitation and add mountain peaks
+plot(prec_him,
+     col = prec_cols,
+     main = "Himalayan Precipitation and Mountain Peaks")
+
+plot(peaks_vect, add = TRUE)
+
+# 4. Add labels to mountain peaks
+text(peaks_vect,
+     labels = "peak",
+     pos = 4,
+     cex = 0.7)
+```
+
 ### 4. Modifying Raster Values (20 points)
 
 a.  Load in the elevation data (`global_elevation.tif`). What are the units for these data?
 
-b.  Convert the units of the raster to feet.
+The original elevation data are measured in meters above sea level. I multiplied the raster values by 3.28084 to convert meters to feet.
 
-c.  Crop the elevation data to the same geographic extent as precipitation data.
+a.  Convert the units of the raster to feet.
 
-d.  Plot the Himalayan elevation data.
+b.  Crop the elevation data to the same geographic extent as precipitation data.
+
+c.  Plot the Himalayan elevation data.
+
+```{r}
+# 1. Locate and load elevation data
+elev_file <- list.files(
+  path = c("image_files", "WEEK 14/image_files"),
+  pattern = "^global[-_]elevation\\.tif$",
+  recursive = TRUE,
+  full.names = TRUE,
+  ignore.case = TRUE
+)
+
+elev_file
+
+# Check that the file was found
+stopifnot(length(elev_file) == 1)
+
+elev <- rast(elev_file)
+elev
+units(elev)
+
+# 2. Convert meters to feet
+elev_ft <- elev * 3.28084
+units(elev_ft) <- "ft"
+
+# 3. Crop elevation to the Himalayan extent
+elev_him <- crop(elev_ft, himalaya_ext)
+elev_him
+
+# 4. Plot Himalayan elevation
+plot(elev_him,
+     col = topo.colors(n = 50),
+     main = "Elevation of the Himalayas (ft)")
+```
 
 ### 5. Converting Raster Objects to Spatial Vector Objects (20 points)
 
@@ -143,6 +215,56 @@ d.  Convert the logical raster from (c) to a polygon.
 e.  Plot the precipitation map with a partially transparent polygon on top shading out the low-elevation sites.
 
 f.  Save your final plot to the correct sub-directory in your RStudio Project.
+
+```{r}
+# 1. Define the minimum alpine elevation
+alpine_min <- 13000
+
+# 2. Create a logical raster
+elev_alpine <- elev_him >= alpine_min
+elev_alpine
+
+# 3. Convert TRUE values to NA
+elev_alpine[elev_alpine] <- NA
+
+# 4. Convert the remaining values to polygons
+alpine_poly <- as.polygons(elev_alpine)
+
+# 5. Plot precipitation and shade low elevation areas
+plot(prec_him,
+     col = prec_cols,
+     main = "Himalayan Precipitation Above 13,000 Feet (mm)")
+
+polys(x = alpine_poly,
+      col = adjustcolor("gray", alpha.f = 0.5),
+      border = NA)
+
+# 6. Create the figures directory
+figures_path <- "figures"
+
+if (dir.exists("WEEK 14")) {
+  figures_path <- "WEEK 14/figures"
+}
+
+dir.create(figures_path, showWarnings = FALSE)
+
+# Save the final map
+png(filename = file.path(figures_path,
+                         "himalayan_precipitation.png"),
+    width = 1800,
+    height = 1200,
+    res = 200)
+
+plot(prec_him,
+     col = prec_cols,
+     main = "Himalayan Precipitation Above 13,000 Feet (mm)")
+
+polys(x = alpine_poly,
+      col = adjustcolor("gray", alpha.f = 0.5),
+      border = NA)
+
+dev.off()
+```
 
 ### 6. OPTIONAL: Making maps with `ggplot` and `tidyterra`
 
