@@ -81,6 +81,29 @@ c.  Change the palette to that of `topo.colors` (use `?topo.colors` for details)
 
 d.  Change the palette to one from [ColorBrewer](https://colorbrewer2.org) for sequential (continuous) data.
 
+```{r}
+# 1. Plot Himalayan precipitation
+plot(prec_him)
+
+# 2. Add a descriptive title
+plot(prec_him,
+     main = "Annual Precipitation in the Himalayas (mm)")
+
+# 3. Change the palette to topo.colors
+plot(prec_him,
+     col = topo.colors(n = 50),
+     main = "Annual Precipitation in the Himalayas (mm)")
+
+# 4. Use a sequential ColorBrewer palette
+prec_cols <- hcl.colors(n = 50,
+                        palette = "YlGnBu",
+                        rev = TRUE)
+
+plot(prec_him,
+     col = prec_cols,
+     main = "Annual Precipitation in the Himalayas (mm)")
+```
+
 ### 3. Working with Vector Data in `terra` (20 points)
 
 a.  Create a data frame of three peaks in the Himalayan region: (`lat`, `lon`)
