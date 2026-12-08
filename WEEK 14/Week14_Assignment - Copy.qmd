@@ -50,6 +50,25 @@ c.  Define a geographic extent object for the Himalayan region.
 
 d.  Crop the precipitation data to the Himalayan extent; what are the resulting dimensions?
 
+```{r}
+# 1. Load terra and check version
+library(terra)
+packageVersion("terra")
+
+# 2. Load precipitation data
+prec <- rast("image_files/image_files/global_precipitation.tif")
+prec
+
+# 3. Define Himalayan extent
+himalaya_ext <- ext(c(69.33, 97.15, 26.93, 40.37))
+himalaya_ext
+
+# 4. Crop precipitation data
+prec_him <- crop(prec, himalaya_ext)
+prec_him
+dim(prec_him)
+```
+
 ### 2. Printing Maps (20 points)
 
 Still working with the precipitation data, this exercise focuses on visualizing the data.
@@ -90,31 +109,31 @@ d.  Plot the Himalayan elevation data.
 
 Create a plot that shows precipitation for the Himalayan region above 13,000 feet elevation. Use a color palette from `ColorBrewer` *and* add a layer that is partially (50%) transparent to shade out regions below 13,000 feet. Take a look at the arguments for the `polys` function for how to set the color and transparency.
 
-a. Create an object called `alpine_min` with the elevation threshold.
+a.  Create an object called `alpine_min` with the elevation threshold.
 
-b. Create a logical (TRUE/FALSE) raster object with high elevation values as TRUEs
+b.  Create a logical (TRUE/FALSE) raster object with high elevation values as TRUEs
 
-c. Convert all TRUE values (high elevation values) to NA values. We want the polygon to shade out areas of low elevation, so we want to keep those data points.
+c.  Convert all TRUE values (high elevation values) to NA values. We want the polygon to shade out areas of low elevation, so we want to keep those data points.
 
-d. Convert the logical raster from (c) to a polygon.
+d.  Convert the logical raster from (c) to a polygon.
 
-e. Plot the precipitation map with a partially transparent polygon on top shading out the low-elevation sites.
+e.  Plot the precipitation map with a partially transparent polygon on top shading out the low-elevation sites.
 
-f. Save your final plot to the correct sub-directory in your RStudio Project.
+f.  Save your final plot to the correct sub-directory in your RStudio Project.
 
 ### 6. OPTIONAL: Making maps with `ggplot` and `tidyterra`
 
 In this exercise, you will recreate your map from Question 5 using `ggplot2` and `tidyterra`.
 
-a. Load the two necessary packages.
+a.  Load the two necessary packages.
 
-b. Using `ggplot()` and `geom_spatraster()`, plot the Himalayan precipitation data. Use a ColorBrewer palette for sequential data (hint: look at `?scale_fill_distiller`) and add a descriptive title with `labs()`.
+b.  Using `ggplot()` and `geom_spatraster()`, plot the Himalayan precipitation data. Use a ColorBrewer palette for sequential data (hint: look at `?scale_fill_distiller`) and add a descriptive title with `labs()`.
 
-c. Using `geom_spatvector()`, add the low-elevation polygon from Question 5 to your plot. Shade out the regions below 13,000 feet with a black, 50% transparent fill and no border.
+c.  Using `geom_spatvector()`, add the low-elevation polygon from Question 5 to your plot. Shade out the regions below 13,000 feet with a black, 50% transparent fill and no border.
 
-d. Add the peaks from Question 3 to your plot as points, and label each point with the name of the peak (hint: look at `?geom_spatvector_text`).
+d.  Add the peaks from Question 3 to your plot as points, and label each point with the name of the peak (hint: look at `?geom_spatvector_text`).
 
-e. Use `ggsave()` to save this version of you plot to the appropriate sub-directory. Be sure to give it a different name than the plot from Question 5.
+e.  Use `ggsave()` to save this version of you plot to the appropriate sub-directory. Be sure to give it a different name than the plot from Question 5.
 
 ## Turning in Your Assignment
 
